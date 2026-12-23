@@ -4,7 +4,7 @@ Tarea 1 de PDI en la UCV.
 Proyecto para practicar técnicas básicas de procesamiento digital de imágenes.
 
 ## Pendientes
-1. Conversión a escala de grises y a escala de algún color escogido por el usuario. [✔]
+1. Conversión a escala de grises y a escala de algún color escogido por el usuario.
 2. Mostrar información sobre la imagen: dimensiones, bits por píxel y número de colores únicos.
 3. Negativo de la imagen.
 4. Despliegue de la curva tonal.
