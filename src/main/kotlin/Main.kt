@@ -6,8 +6,8 @@ import javafx.geometry.Pos
 import javafx.scene.Scene
 import javafx.scene.control.Button
 import javafx.scene.control.Label
-import javafx.scene.image.Image
 import javafx.scene.image.ImageView
+import javafx.scene.layout.HBox
 import javafx.scene.layout.VBox
 import javafx.stage.FileChooser
 import javafx.stage.Stage
@@ -15,12 +15,27 @@ import java.io.File
 
 class ImageApp : Application() {
     override fun start(stage: Stage) {
-        val selectButton = Button("Select Image")
-        val infoLabel = Label("No image selected.")
-        val imageView = ImageView().apply {
+        val selectButton = Button("Seleccionar Imagen")
+        val infoLabel = Label("No se ha seleccionado ninguna Imagen.")
+
+        fun createImageView() = ImageView().apply {
             isPreserveRatio = true
-            fitWidth = 600.0
-            fitHeight = 450.0
+            fitWidth = 420.0
+            fitHeight = 400.0
+        }
+
+        val originalView = createImageView()
+        val modifiedView = createImageView()
+
+        val originalBox = VBox(8.0, Label("Original (Buffer A)"), originalView).apply {
+            alignment = Pos.TOP_CENTER
+        }
+        val modifiedBox = VBox(8.0, Label("Modificada (Buffer B)"), modifiedView).apply {
+            alignment = Pos.TOP_CENTER
+        }
+
+        val imagesRow = HBox(24.0, originalBox, modifiedBox).apply {
+            alignment = Pos.CENTER
         }
 
         selectButton.setOnAction {
@@ -33,28 +48,48 @@ class ImageApp : Application() {
 
             val selectedFile: File? = fileChooser.showOpenDialog(stage)
             if (selectedFile != null) {
-                // 1. Show the image in JavaFX
-                imageView.image = Image(selectedFile.toURI().toString())
+                ImageProcessor.load(selectedFile)
 
-                // 2. Load the image as a 2D matrix using our other file
-                val matrix = ImageProcessor.loadAsMatrix(selectedFile)
-                val height = matrix.size
-                val width = if (height > 0) matrix[0].size else 0
-                val topLeft = if (width > 0) {
-                    ImageProcessor.describePixel(matrix, 0, 0)
-                } else "Empty"
+                originalView.image = ImageProcessor.imageA()
+                modifiedView.image = ImageProcessor.imageB()
 
-                infoLabel.text = "${selectedFile.name} | Matrix: ${height}x${width} | $topLeft"
+                val h = ImageProcessor.getHeight()
+                val w = ImageProcessor.getWidth()
+                infoLabel.text = "${selectedFile.name} | Dimensiones: ${h}x${w}"
             }
         }
 
-        val root = VBox(12.0, selectButton, infoLabel, imageView).apply {
+        val grayScaleButton = Button("Escala de grises")
+        val resetButton     = Button("Restablecer")
+        val swapButton      = Button("Intercambiar")
+
+        grayScaleButton.setOnAction{
+            ImageProcessor.toGrayScale()
+            modifiedView.image = ImageProcessor.imageB()
+        }
+
+        resetButton.setOnAction{
+            ImageProcessor.resetBufferB()
+            modifiedView.image = ImageProcessor.imageB()
+        }
+
+        swapButton.setOnAction{
+            ImageProcessor.swapBuffers()
+            originalView.image = ImageProcessor.imageA()
+            modifiedView.image = ImageProcessor.imageB()
+        }
+
+        val buttonsRow = HBox(8.0, grayScaleButton, resetButton, swapButton).apply {
+            alignment = Pos.CENTER
+        }
+
+        val root = VBox(14.0, selectButton, infoLabel, imagesRow, buttonsRow).apply {
             padding = Insets(16.0)
             alignment = Pos.TOP_CENTER
         }
 
-        stage.title = "Kotlin Image Matrix Viewer"
-        stage.scene = Scene(root, 680.0, 560.0)
+        stage.title = "Tarea 1 pdi"
+        stage.scene = Scene(root, 920.0, 560.0)
         stage.show()
     }
 }
